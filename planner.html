@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weekwell · Weekly Task Planner</title>
+    <style>
+      :root {
+        --page: #f4f6f8;
+        --panel: #ffffff;
+        --panel-soft: #f8fafc;
+        --line: #d9e0e7;
+        --line-strong: #c6d0da;
+        --ink: #17202b;
+        --muted: #6b7785;
+        --muted-strong: #4a5765;
+        --blue: #1677e8;
+        --blue-dark: #0b5fc6;
+        --blue-soft: #e8f2ff;
+        --blue-pale: #f1f7ff;
+        --danger: #c53737;
+        --danger-soft: #fff0f0;
+        --shadow: 0 12px 28px rgba(25, 42, 60, 0.08);
+        --shadow-small: 0 2px 8px rgba(25, 42, 60, 0.07);
+        --radius: 14px;
+        --font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      .dark {
+        --page: #10151b;
+        --panel: #19212a;
+        --panel-soft: #202a35;
+        --line: #303c49;
+        --line-strong: #405061;
+        --ink: #f0f4f8;
+        --muted: #a3afbb;
+        --muted-strong: #c2ccd5;
+        --blue: #5ca4ff;
+        --blue-dark: #7ab5ff;
+        --blue-soft: #17365a;
+        --blue-pale: #162b43;
+        --danger: #ff8585;
+        --danger-soft: #422426;
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+        --shadow-small: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--page);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 15px;
+        line-height: 1.45;
+        transition: background 180ms ease, color 180ms ease;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--blue) 30%, transparent);
+        outline-offset: 2px;
+      }
+
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        display: flex;
+        width: 248px;
+        flex: 0 0 248px;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 28px 18px;
+        background: #17202b;
+        color: #f5f8fb;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 10px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 10px;
+        background: #2e8af1;
+        color: #fff;
+        font-weight: 800;
+      }
+
+      .brand-name {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .brand-subtitle {
+        margin-top: 1px;
+        color: #a4b0bd;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .side-nav {
+        display: grid;
+        gap: 5px;
+        margin-top: 48px;
+      }
+
+      .side-button {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        background: transparent;
+        color: #b7c1cb;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .side-button.active,
+      .side-button:hover {
+        background: #273441;
+        color: #fff;
+      }
+
+      .side-count {
+        margin-left: auto;
+        color: #70b1ff;
+        font-size: 12px;
+      }
+
+      .side-progress {
+        margin: 48px 10px 0;
+        padding-top: 21px;
+        border-top: 1px solid #34414e;
+      }
+
+      .eyebrow,
+      .side-eyebrow {
+        color: var(--blue);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .side-eyebrow {
+        color: #8495a6;
+      }
+
+      .side-progress-number {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-top: 13px;
+      }
+
+      .side-progress-number strong {
+        font-size: 36px;
+        letter-spacing: -0.06em;
+      }
+
+      .side-progress-number span {
+        color: #9ba8b5;
+        font-size: 11px;
+      }
+
+      .progress-bar {
+        height: 6px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #34414e;
+      }
+
+      .progress-bar span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: #63adff;
+        transition: width 300ms ease;
+      }
+
+      .side-note {
+        padding: 15px;
+        border: 1px solid #34414e;
+        border-radius: 12px;
+        color: #bac5cf;
+        font-size: 12px;
+      }
+
+      .side-note strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .mobile-header {
+        display: none;
+      }
+
+      main {
+        width: 100%;
+        min-width: 0;
+        padding: 42px clamp(18px, 4vw, 58px) 34px;
+      }
+
+      .main-inner {
+        width: min(1190px, 100%);
+        margin: 0 auto;
+      }
+
+      .page-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 22px;
+      }
+
+      .page-top h1 {
+        max-width: 700px;
+        margin: 9px 0 0;
+        font-size: clamp(2.2rem, 5vw, 4.3rem);
+        font-weight: 850;
+        letter-spacing: -0.065em;
+        line-height: 0.98;
+      }
+
+      .page-top h1 span {
+        color: var(--blue);
+      }
+
+      .page-top p {
+        max-width: 510px;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .menu-wrap {
+        position: relative;
+      }
+
+      .icon-button,
+      .week-button {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--panel);
+        color: var(--muted-strong);
+        box-shadow: var(--shadow-small);
+      }
+
+      .icon-button:hover,
+      .week-button:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+
+      .menu {
+        position: absolute;
+        z-index: 5;
+        top: 50px;
+        right: 0;
+        display: none;
+        width: 190px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .menu.open {
+        display: grid;
+        gap: 3px;
+      }
+
+      .menu button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted-strong);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .menu button:hover {
+        background: var(--panel-soft);
+        color: var(--ink);
+      }
+
+      .week-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 38px;
+        padding: 17px 20px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow-small);
+      }
+
+      .week-navigation {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .week-button {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        font-size: 22px;
+      }
+
+      .week-label {
+        min-width: 0;
+      }
+
+      .week-label strong {
+        display: block;
+        margin-top: 2px;
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .week-actions {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .motion {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .motion::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--blue);
+        content: "";
+      }
+
+      .today-button,
+      .add-button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .today-button:hover,
+      .add-button:hover {
+        background: var(--blue-dark);
+      }
+
+      .today-button.secondary {
+        background: var(--blue-soft);
+        color: var(--blue-dark);
+      }
+
+      .days {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 11px;
+        margin-top: 20px;
+      }
+
+      .day-card {
+        min-width: 0;
+        padding: 14px 14px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        color: var(--ink);
+        text-align: left;
+        box-shadow: var(--shadow-small);
+      }
+
+      .day-card:hover {
+        border-color: var(--blue);
+      }
+
+      .day-card.selected {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .day-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+      }
+
+      .selected .day-head {
+        color: #d8eaff;
+      }
+
+      .today-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .selected .today-dot {
+        background: #c7e1ff;
+      }
+
+      .day-number {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-top: 7px;
+      }
+
+      .day-number strong {
+        font-size: 25px;
+        font-weight: 850;
+        letter-spacing: -0.05em;
+      }
+
+      .day-number span {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .selected .day-number span {
+        color: #d8eaff;
+      }
+
+      .day-progress {
+        height: 4px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: var(--line);
+      }
+
+      .selected .day-progress {
+        background: rgba(255, 255, 255, 0.27);
+      }
+
+      .day-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+      }
+
+      .selected .day-progress span {
+        background: #d3e7ff;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 285px;
+        gap: 25px;
+        margin-top: 39px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .section-heading h2 {
+        margin: 4px 0 0;
+        font-size: clamp(1.7rem, 3vw, 2.35rem);
+        font-weight: 850;
+        letter-spacing: -0.06em;
+        line-height: 1;
+      }
+
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel);
+      }
+
+      .filter-button {
+        padding: 7px 9px;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: capitalize;
+      }
+
+      .filter-button.active,
+      .filter-button:hover {
+        background: var(--blue-soft);
+        color: var(--blue-dark);
+      }
+
+      .add-form {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 13px;
+        padding: 8px;
+        border: 1px solid color-mix(in srgb, var(--blue) 28%, var(--line));
+        border-radius: var(--radius);
+        background: var(--blue-pale);
+      }
+
+      .add-form .plus {
+        padding-left: 7px;
+        color: var(--blue);
+        font-size: 22px;
+        font-weight: 400;
+      }
+
+      .add-form input {
+        min-width: 0;
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .add-form input::placeholder {
+        color: var(--muted);
+        opacity: 0.85;
+      }
+
+      .add-form input:focus {
+        outline: 0;
+      }
+
+      .priority-select {
+        padding: 8px 6px;
+        border: 0;
+        background: transparent;
+        color: var(--muted-strong);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .priority-select:focus {
+        outline: 0;
+      }
+
+      .add-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      .task-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow-small);
+        transition: border-color 160ms ease, transform 160ms ease;
+      }
+
+      .task-row:hover {
+        border-color: color-mix(in srgb, var(--blue) 38%, var(--line));
+        transform: translateX(2px);
+      }
+
+      .task-check {
+        display: grid;
+        width: 21px;
+        height: 21px;
+        flex: 0 0 21px;
+        place-items: center;
+        margin-top: 1px;
+        border: 2px solid var(--line-strong);
+        border-radius: 50%;
+        background: transparent;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .task-check:hover {
+        border-color: var(--blue);
+      }
+
+      .task-row.completed .task-check {
+        border-color: var(--blue);
+        background: var(--blue);
+      }
+
+      .task-body {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .task-title {
+        margin: 0;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 750;
+        line-height: 1.35;
+      }
+
+      .completed .task-title {
+        color: var(--muted);
+        text-decoration: line-through;
+        text-decoration-color: var(--blue);
+        text-decoration-thickness: 2px;
+      }
+
+      .task-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .priority {
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: var(--blue-soft);
+        color: var(--blue-dark);
+        font-size: 9px;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .priority.medium {
+        background: #eef0ff;
+        color: #514bc4;
+      }
+
+      .dark .priority.medium {
+        background: #30305c;
+        color: #bfc1ff;
+      }
+
+      .priority.low {
+        background: #eaf7f3;
+        color: #2b756a;
+      }
+
+      .dark .priority.low {
+        background: #1d403b;
+        color: #8bd4c5;
+      }
+
+      .finished {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 3px;
+        opacity: 0;
+        transition: opacity 160ms ease;
+      }
+
+      .task-row:hover .task-actions,
+      .task-actions:focus-within {
+        opacity: 1;
+      }
+
+      .task-action {
+        padding: 6px;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .task-action:hover {
+        background: var(--panel-soft);
+        color: var(--ink);
+      }
+
+      .task-action.delete:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .empty {
+        padding: 42px 20px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--panel-soft);
+        text-align: center;
+      }
+
+      .empty strong {
+        display: block;
+        font-size: 18px;
+        font-weight: 850;
+        letter-spacing: -0.03em;
+      }
+
+      .empty p {
+        max-width: 320px;
+        margin: 7px auto 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .summary-card {
+        padding: 20px;
+        border-radius: var(--radius);
+        background: #17202b;
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .summary-card .eyebrow {
+        color: #83bbf8;
+      }
+
+      .summary-main {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: 21px;
+      }
+
+      .ring {
+        position: relative;
+        display: grid;
+        width: 86px;
+        height: 86px;
+        flex: 0 0 86px;
+        place-items: center;
+        border-radius: 50%;
+        background: conic-gradient(#65adff var(--progress), #34414e 0);
+      }
+
+      .ring::after {
+        position: absolute;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #17202b;
+        content: "";
+      }
+
+      .ring strong {
+        position: relative;
+        z-index: 1;
+        font-size: 23px;
+        font-weight: 850;
+      }
+
+      .summary-main p {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .summary-main small {
+        display: block;
+        margin-top: 5px;
+        color: #a8b5c2;
+        font-size: 11px;
+      }
+
+      .summary-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #34414e;
+      }
+
+      .summary-stats strong {
+        display: block;
+        color: #7db8fa;
+        font-size: 20px;
+      }
+
+      .summary-stats span {
+        color: #a8b5c2;
+        font-size: 11px;
+      }
+
+      .note-card {
+        margin-top: 15px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow-small);
+      }
+
+      .note-card strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .note-card p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 45px;
+        padding-top: 17px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 10;
+        bottom: 22px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 15px;
+        border-radius: 10px;
+        background: #17202b;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 750;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        transition: opacity 180ms ease, transform 180ms ease;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 940px) {
+        .sidebar {
+          width: 210px;
+          flex-basis: 210px;
+        }
+
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-column {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 15px;
+        }
+
+        .note-card {
+          margin-top: 0;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .app {
+          display: block;
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .mobile-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 17px;
+          border-bottom: 1px solid var(--line);
+          background: var(--panel);
+        }
+
+        .mobile-brand {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          font-size: 17px;
+          font-weight: 850;
+        }
+
+        .mobile-brand-mark {
+          display: grid;
+          width: 30px;
+          height: 30px;
+          place-items: center;
+          border-radius: 8px;
+          background: var(--blue);
+          color: #fff;
+          font-size: 12px;
+        }
+
+        main {
+          padding: 27px 16px 24px;
+        }
+
+        .page-top h1 {
+          font-size: clamp(2.1rem, 11vw, 3.3rem);
+        }
+
+        .page-top p {
+          margin-top: 13px;
+          font-size: 14px;
+        }
+
+        .week-panel {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 15px;
+          margin-top: 29px;
+        }
+
+        .week-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .days {
+          grid-template-columns: repeat(7, minmax(82px, 1fr));
+          overflow-x: auto;
+          margin-right: -16px;
+          padding-right: 16px;
+          padding-bottom: 3px;
+        }
+
+        .day-card {
+          padding: 12px 11px 10px;
+        }
+
+        .workspace {
+          margin-top: 33px;
+        }
+
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .filters {
+          align-self: flex-start;
+        }
+
+        .add-form {
+          align-items: stretch;
+          flex-wrap: wrap;
+        }
+
+        .add-form input {
+          width: calc(100% - 40px);
+          flex: 1 1 calc(100% - 40px);
+        }
+
+        .add-form .priority-select {
+          flex: 1;
+          margin-left: 28px;
+          border-top: 1px solid color-mix(in srgb, var(--blue) 16%, transparent);
+        }
+
+        .add-button {
+          flex: 0 0 auto;
+          margin-top: 4px;
+          border-top: 1px solid color-mix(in srgb, var(--blue) 16%, transparent);
+        }
+
+        .task-actions {
+          opacity: 1;
+        }
+
+        .summary-column {
+          display: block;
+        }
+
+        .note-card {
+          margin-top: 15px;
+        }
+
+        footer {
+          flex-direction: column;
+          margin-top: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mobile-header">
+      <div class="mobile-brand">
+        <span class="mobile-brand-mark">✓</span>
+        <span>Weekwell</span>
+      </div>
+      <span class="eyebrow">Your weekly planner</span>
+    </div>
+
+    <div class="app">
+      <aside class="sidebar">
+        <div>
+          <div class="brand">
+            <div class="brand-mark">✓</div>
+            <div>
+              <div class="brand-name">Weekwell</div>
+              <div class="brand-subtitle">Weekly planner</div>
+            </div>
+          </div>
+
+          <nav class="side-nav" aria-label="Main navigation">
+            <button class="side-button active" data-action="this-week">
+              <span>▦</span>
+              <span>My planner</span>
+              <span class="side-count" id="sideTaskCount">0</span>
+            </button>
+            <button class="side-button" data-action="today">
+              <span>□</span>
+              <span>Today</span>
+              <span class="side-count" id="sideTodayDot"></span>
+            </button>
+          </nav>
+
+          <section class="side-progress">
+            <div class="side-eyebrow">This week</div>
+            <div class="side-progress-number">
+              <strong id="sideProgress">0%</strong>
+              <span id="sideProgressCopy">0 of 0 done</span>
+            </div>
+            <div class="progress-bar"><span id="sideProgressBar"></span></div>
+            <p class="side-note-text" id="sideProgressNote">Small finishes add up.</p>
+          </section>
+        </div>
+
+        <div class="side-note">
+          <strong>Plan the work.</strong>
+          Leave room for the unexpected.
+        </div>
+      </aside>
+
+      <main>
+        <div class="main-inner">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">A clear week starts here</div>
+              <h1>Make room for a <span>good week.</span></h1>
+              <p>See what matters, choose the next right thing, and cross it off when it is done.</p>
+            </div>
+            <div class="menu-wrap">
+              <button class="icon-button" data-action="toggle-menu" aria-label="Open plan options">•••</button>
+              <div class="menu" id="planMenu">
+                <button data-action="clear-plan">⌫ &nbsp; Clear entire plan</button>
+                <button data-action="restore-starters">↻ &nbsp; Restore starter tasks</button>
+                <button data-action="toggle-theme" id="themeButton">☾ &nbsp; Use dark mode</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="week-panel">
+            <div class="week-navigation">
+              <button class="week-button" data-action="previous-week" aria-label="Previous week">←</button>
+              <div class="week-label">
+                <div class="eyebrow" id="weekEyebrow">Your current week</div>
+                <strong id="weekRange"></strong>
+              </div>
+              <button class="week-button" data-action="next-week" aria-label="Next week">→</button>
+            </div>
+            <div class="week-actions">
+              <div class="motion" id="motionCopy">0 still in motion</div>
+              <button class="today-button" data-action="this-week" id="todayButton">This week</button>
+            </div>
+          </section>
+
+          <section class="days" id="days" aria-label="Days of the week"></section>
+
+          <div class="workspace">
+            <section>
+              <div class="section-heading">
+                <div>
+                  <div class="eyebrow" id="selectedDayLabel">Today</div>
+                  <h2 id="selectedDayTitle"></h2>
+                </div>
+                <div class="filters" role="group" aria-label="Filter tasks">
+                  <span style="padding-left: 7px; color: var(--muted); font-weight: 800">≡</span>
+                  <button class="filter-button active" data-filter="all">All</button>
+                  <button class="filter-button" data-filter="active">Active</button>
+                  <button class="filter-button" data-filter="completed">Completed</button>
+                </div>
+              </div>
+
+              <form class="add-form" id="addTaskForm">
+                <span class="plus">+</span>
+                <input id="newTaskTitle" type="text" autocomplete="off" placeholder="Add a task for this day…" aria-label="New task title" />
+                <select class="priority-select" id="newTaskPriority" aria-label="Task priority">
+                  <option value="high">High priority</option>
+                  <option value="medium" selected>Medium priority</option>
+                  <option value="low">Low priority</option>
+                </select>
+                <button class="add-button" type="submit" id="addTaskButton" disabled>Add task</button>
+              </form>
+
+              <div class="task-list" id="taskList"></div>
+            </section>
+
+            <aside class="summary-column">
+              <div class="summary-card">
+                <div class="eyebrow">Week in view</div>
+                <div class="summary-main">
+                  <div class="ring" id="progressRing" style="--progress: 0%">
+                    <strong id="ringProgress">0%</strong>
+                  </div>
+                  <div>
+                    <p id="summaryComplete">Ready when you are</p>
+                    <small id="summaryRemaining">No tasks planned yet</small>
+                  </div>
+                </div>
+                <div class="summary-stats">
+                  <div><strong id="plannedCount">0</strong><span>planned</span></div>
+                  <div><strong id="remainingCount">0</strong><span>to go</span></div>
+                </div>
+              </div>
+              <div class="note-card">
+                <div class="eyebrow">A small reminder</div>
+                <strong id="dayNoteTitle">Keep the list kind.</strong>
+                <p id="dayNoteCopy">A little progress is enough.</p>
+              </div>
+            </aside>
+          </div>
+
+          <footer>
+            <span>Weekwell · a clearer way to get things done</span>
+            <span>Saved locally on this device</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast">✓ <span>Task completed.</span></div>
+
+    <script>
+      const TASKS_KEY = "weekwell-standalone-tasks-v1";
+      const THEME_KEY = "weekwell-standalone-theme-v1";
+      const today = new Date();
+      const todayKey = dateKey(today);
+      let weekOffset = 0;
+      let selectedDay = todayKey;
+      let filter = "all";
+      let menuOpen = false;
+      let tasks = loadTasks();
+
+      const $ = (selector) => document.querySelector(selector);
+
+      function dateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function dateFromKey(key) {
+        return new Date(`${key}T12:00:00`);
+      }
+
+      function mondayOf(date) {
+        const copy = new Date(date);
+        const day = copy.getDay();
+        copy.setDate(copy.getDate() + (day === 0 ? -6 : 1 - day));
+        copy.setHours(12, 0, 0, 0);
+        return copy;
+      }
+
+      function weekDays() {
+        const monday = mondayOf(new Date(today));
+        monday.setDate(monday.getDate() + weekOffset * 7);
+        return Array.from({ length: 7 }, (_, index) => {
+          const day = new Date(monday);
+          day.setDate(monday.getDate() + index);
+          return dateKey(day);
+        });
+      }
+
+      function formatDay(key, options = {}) {
+        return new Intl.DateTimeFormat("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+          ...options,
+        }).format(dateFromKey(key));
+      }
+
+      function formatRange(days) {
+        const first = dateFromKey(days[0]);
+        const last = dateFromKey(days[6]);
+        const firstMonth = new Intl.DateTimeFormat("en-US", { month: "short" }).format(first);
+        const lastMonth = new Intl.DateTimeFormat("en-US", { month: "short" }).format(last);
+        if (firstMonth === lastMonth) {
+          return `${firstMonth} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`;
+        }
+        return `${firstMonth} ${first.getDate()} – ${lastMonth} ${last.getDate()}, ${last.getFullYear()}`;
+      }
+
+      function makeId() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function starterTasks(weekKey) {
+        const monday = dateFromKey(weekKey);
+        const starter = [
+          ["Choose one meaningful outcome for the week", 0, "high"],
+          ["Review inbox and clear the quick wins", 0, "low"],
+          ["Move the main project forward", 1, "high"],
+          ["Send the two follow-ups waiting on you", 2, "medium"],
+          ["Capture next actions after the team sync", 2, "low"],
+          ["Make space for focused creative work", 3, "high"],
+          ["Close loops before Friday afternoon", 4, "medium"],
+        ];
+        return starter.map(([title, offset, priority], index) => {
+          const day = new Date(monday);
+          day.setDate(monday.getDate() + offset);
+          return {
+            id: `starter-${weekKey}-${index}`,
+            title,
+            day: dateKey(day),
+            completed: index === 1,
+            priority,
+            createdAt: new Date().toISOString(),
+          };
+        });
+      }
+
+      function loadTasks() {
+        const saved = localStorage.getItem(TASKS_KEY);
+        if (saved === null) return starterTasks(dateKey(mondayOf(today)));
+        try {
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      }
+
+      function currentWeekTasks() {
+        const days = new Set(weekDays());
+        return tasks.filter((task) => days.has(task.day));
+      }
+
+      function dayTasks(day) {
+        return tasks.filter((task) => task.day === day);
+      }
+
+      function priorityClass(priority) {
+        return priority === "medium" ? " medium" : priority === "low" ? " low" : "";
+      }
+
+      function showToast(message) {
+        $("#toast").querySelector("span").textContent = message;
+        $("#toast").classList.add("show");
+        clearTimeout(showToast.timeout);
+        showToast.timeout = setTimeout(() => $("#toast").classList.remove("show"), 1600);
+      }
+
+      function render() {
+        const days = weekDays();
+        if (!days.includes(selectedDay)) selectedDay = days[0];
+        const weekTasks = currentWeekTasks();
+        const completed = weekTasks.filter((task) => task.completed).length;
+        const remaining = weekTasks.length - completed;
+        const progress = weekTasks.length ? Math.round((completed / weekTasks.length) * 100) : 0;
+        const selectedAll = dayTasks(selectedDay);
+        const selectedCompleted = selectedAll.filter((task) => task.completed).length;
+        const visible = selectedAll.filter((task) => filter === "all" || (filter === "active" ? !task.completed : task.completed));
+
+        $("#weekRange").textContent = formatRange(days);
+        $("#weekEyebrow").textContent = weekOffset === 0 ? "Your current week" : weekOffset < 0 ? `${Math.abs(weekOffset)} week${weekOffset < -1 ? "s" : ""} ago` : `In ${weekOffset} week${weekOffset > 1 ? "s" : ""}`;
+        $("#motionCopy").textContent = `${remaining} still in motion`;
+        $("#todayButton").textContent = weekOffset === 0 ? "This week" : "Back to today";
+        $("#todayButton").classList.toggle("secondary", weekOffset === 0);
+
+        $("#days").innerHTML = days.map((day) => {
+          const all = dayTasks(day);
+          const done = all.filter((task) => task.completed).length;
+          const selected = day === selectedDay;
+          const isToday = day === todayKey;
+          return `
+            <button class="day-card${selected ? " selected" : ""}" data-action="select-day" data-day="${day}">
+              <div class="day-head">
+                <span>${new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(dateFromKey(day))}</span>
+                ${isToday ? '<span class="today-dot"></span>' : ""}
+              </div>
+              <div class="day-number">
+                <strong>${dateFromKey(day).getDate()}</strong>
+                <span>${done}/${all.length}</span>
+              </div>
+              <div class="day-progress"><span style="width: ${all.length ? (done / all.length) * 100 : 0}%"></span></div>
+            </button>
+          `;
+        }).join("");
+
+        $("#selectedDayLabel").textContent = selectedDay === todayKey ? "Today" : "Selected day";
+        $("#selectedDayTitle").textContent = formatDay(selectedDay);
+        $("#newTaskTitle").placeholder = `Add a task for ${formatDay(selectedDay, { weekday: "short", month: undefined }).split(",")[0].toLowerCase()}…`;
+
+        $(".filters").querySelectorAll(".filter-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.filter === filter);
+        });
+
+        $("#taskList").innerHTML = visible.length ? visible.map((task) => `
+          <article class="task-row${task.completed ? " completed" : ""}">
+            <button class="task-check" data-action="toggle-task" data-id="${task.id}" aria-label="${task.completed ? "Mark active" : "Complete"} ${escapeHtml(task.title)}">${task.completed ? "✓" : ""}</button>
+            <div class="task-body">
+              <p class="task-title">${escapeHtml(task.title)}</p>
+              <div class="task-meta">
+                <span class="priority${priorityClass(task.priority)}">${task.priority}</span>
+                ${task.completed ? '<span class="finished">Finished for the day</span>' : ""}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="task-action" data-action="edit-task" data-id="${task.id}" aria-label="Edit task">Edit</button>
+              <button class="task-action delete" data-action="delete-task" data-id="${task.id}" aria-label="Delete task">Delete</button>
+            </div>
+          </article>
+        `).join("") : `
+          <div class="empty">
+            <strong>${filter === "completed" ? "Nothing finished yet" : filter === "active" ? "You are all clear" : "A clean slate"}</strong>
+            <p>${filter === "completed" ? "Your first finished task will land here." : filter === "active" ? "Everything on this day is checked off. Enjoy the breathing room." : "Add one small, concrete thing above and give the day a shape."}</p>
+          </div>
+        `;
+
+        $("#sideTaskCount").textContent = weekTasks.length;
+        $("#sideTodayDot").textContent = tasks.some((task) => task.day === todayKey && !task.completed) ? "•" : "";
+        $("#sideProgress").textContent = `${progress}%`;
+        $("#sideProgressCopy").textContent = `${completed} of ${weekTasks.length} done`;
+        $("#sideProgressBar").style.width = `${progress}%`;
+        $("#sideProgressNote").textContent = progress === 100 && weekTasks.length ? "A clear desk, a finished week." : "Small finishes add up.";
+
+        $("#progressRing").style.setProperty("--progress", `${progress}%`);
+        $("#ringProgress").textContent = `${progress}%`;
+        $("#plannedCount").textContent = weekTasks.length;
+        $("#remainingCount").textContent = remaining;
+        $("#summaryComplete").textContent = completed ? `${completed} task${completed === 1 ? "" : "s"} complete` : "Ready when you are";
+        $("#summaryRemaining").textContent = remaining ? `${remaining} ${remaining === 1 ? "thing" : "things"} left to carry` : "You carried it all.";
+
+        const selectedText = selectedAll.length === 0
+          ? "No commitments here yet. That can be a feature."
+          : `${selectedCompleted} of ${selectedAll.length} task${selectedAll.length === 1 ? "" : "s"} finished on ${new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(dateFromKey(selectedDay))}.`;
+        $("#dayNoteTitle").textContent = selectedAll.length > 0 && selectedCompleted === selectedAll.length ? "This day is in the books." : selectedAll.length > 2 ? "You have a full plate." : "Keep the list kind.";
+        $("#dayNoteCopy").textContent = selectedAll.length > 0 && selectedCompleted === selectedAll.length ? "You made it through. Enjoy the breathing room." : selectedText;
+
+        $("#planMenu").classList.toggle("open", menuOpen);
+        $("#themeButton").innerHTML = document.documentElement.classList.contains("dark") ? "☀ &nbsp; Use light mode" : "☾ &nbsp; Use dark mode";
+        $("#addTaskButton").disabled = !$("#newTaskTitle").value.trim();
+      }
+
+      function setTheme(isDark) {
+        document.documentElement.classList.toggle("dark", isDark);
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      }
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action], [data-filter]");
+        if (!button) {
+          if (!event.target.closest(".menu-wrap") && menuOpen) {
+            menuOpen = false;
+            render();
+          }
+          return;
+        }
+
+        if (button.dataset.filter) {
+          filter = button.dataset.filter;
+          render();
+          return;
+        }
+
+        const action = button.dataset.action;
+        if (action === "toggle-menu") {
+          menuOpen = !menuOpen;
+          render();
+        } else if (action === "previous-week") {
+          weekOffset -= 1;
+          render();
+        } else if (action === "next-week") {
+          weekOffset += 1;
+          render();
+        } else if (action === "today" || action === "this-week") {
+          weekOffset = 0;
+          selectedDay = todayKey;
+          render();
+        } else if (action === "select-day") {
+          selectedDay = button.dataset.day;
+          filter = "all";
+          render();
+        } else if (action === "toggle-task") {
+          const task = tasks.find((item) => item.id === button.dataset.id);
+          if (!task) return;
+          task.completed = !task.completed;
+          saveTasks();
+          render();
+          if (task.completed) showToast("Nice. One more thing done.");
+        } else if (action === "edit-task") {
+          const task = tasks.find((item) => item.id === button.dataset.id);
+          if (!task) return;
+          const title = window.prompt("Update task name:", task.title);
+          if (title && title.trim()) {
+            task.title = title.trim();
+            saveTasks();
+            render();
+          }
+        } else if (action === "delete-task") {
+          const index = tasks.findIndex((item) => item.id === button.dataset.id);
+          if (index < 0) return;
+          if (window.confirm(`Remove "${tasks[index].title}" from your plan?`)) {
+            tasks.splice(index, 1);
+            saveTasks();
+            render();
+          }
+        } else if (action === "clear-plan") {
+          if (tasks.length && window.confirm("Clear every task in this plan? This cannot be undone.")) {
+            tasks = [];
+            saveTasks();
+            menuOpen = false;
+            render();
+          }
+        } else if (action === "restore-starters") {
+          tasks = starterTasks(dateKey(mondayOf(today)));
+          weekOffset = 0;
+          selectedDay = todayKey;
+          menuOpen = false;
+          saveTasks();
+          render();
+        } else if (action === "toggle-theme") {
+          const isDark = !document.documentElement.classList.contains("dark");
+          setTheme(isDark);
+          menuOpen = false;
+          render();
+        }
+      });
+
+      document.addEventListener("input", (event) => {
+        if (event.target.id === "newTaskTitle") {
+          $("#addTaskButton").disabled = !event.target.value.trim();
+        }
+      });
+
+      document.addEventListener("submit", (event) => {
+        if (event.target.id !== "addTaskForm") return;
+        event.preventDefault();
+        const input = $("#newTaskTitle");
+        const title = input.value.trim();
+        if (!title) return;
+        tasks.push({
+          id: makeId(),
+          title,
+          day: selectedDay,
+          completed: false,
+          priority: $("#newTaskPriority").value,
+          createdAt: new Date().toISOString(),
+        });
+        saveTasks();
+        input.value = "";
+        $("#newTaskPriority").value = "medium";
+        render();
+        input.focus();
+        showToast("Task added to your plan.");
+      });
+
+      setTheme(localStorage.getItem(THEME_KEY) === "dark");
+      render();
+    </script>
+  </body>
+</html>
